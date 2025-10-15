@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Chào mừng đến với Kinexi</title>
+    <style>
+        :root {
+            color-scheme: light;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6fb;
+            color: #1a1f36;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .wrapper {
+            padding: 32px 16px;
+        }
+
+        .card {
+            max-width: 560px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 14px 30px rgba(36, 58, 115, 0.10);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #42a5f5, #7c4dff);
+            padding: 40px 36px 34px;
+            color: #ffffff;
+            position: relative;
+        }
+
+        .header::after {
+            content: "";
+            position: absolute;
+            bottom: -28px;
+            right: -22px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.18);
+            filter: blur(0.5px);
+            border-radius: 50%;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .headline {
+            margin: 24px 0 0;
+            font-size: 28px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .content {
+            padding: 40px 36px 34px;
+        }
+
+        .greeting {
+            margin: 0 0 18px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .message {
+            margin: 0 0 20px;
+            font-size: 15px;
+            line-height: 1.68;
+            color: #424866;
+        }
+
+        .cta {
+            margin: 32px 0;
+            text-align: center;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 15px 32px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #42a5f5, #7c4dff);
+            color: #ffffff !important;
+            text-decoration: none;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 10px 18px rgba(66, 165, 245, 0.25);
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px rgba(66, 165, 245, 0.30);
+        }
+
+        .feature-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 18px;
+        }
+
+        .feature-item {
+            display: grid;
+            grid-template-columns: 44px 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+
+        .icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background-color: #ecf3ff;
+            color: #3478f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .feature-title {
+            margin: 0 0 6px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1f36;
+        }
+
+        .feature-description {
+            margin: 0;
+            font-size: 14px;
+            color: #5d6480;
+            line-height: 1.55;
+        }
+
+        .divider {
+            margin: 36px 0;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(124, 77, 255, 0), rgba(124, 77, 255, 0.45), rgba(124, 77, 255, 0));
+        }
+
+        .footer {
+            padding: 0 36px 36px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #8a90a6;
+            text-align: center;
+        }
+
+        .footer a {
+            color: #5c6bc0;
+            text-decoration: none;
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                border-radius: 0;
+            }
+            .header,
+            .content,
+            .footer {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+            .feature-item {
+                grid-template-columns: 36px 1fr;
+            }
+            .icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <table role="presentation" class="card" aria-label="Thư chào mừng từ Kinexi">
+        <tbody>
+        <tr>
+            <td class="header">
+                <div class="logo">Kinexi</div>
+                <div class="headline">Chào mừng bạn gia nhập cộng đồng Kinexi</div>
+            </td>
+        </tr>
+        <tr>
+            <td class="content">
+                <p class="greeting">Xin chào {{fullName}},</p>
+                <p class="message">
+                    Chúng tôi rất vui vì bạn đã chọn Kinexi làm nơi kết nối và chia sẻ những điều quan trọng với cộng đồng của mình.
+                    Hãy bắt đầu khám phá những tiện ích được thiết kế dành riêng cho bạn.
+                </p>
+                <ul class="feature-list">
+                    <li class="feature-item">
+                        <div class="icon">🤝</div>
+                        <div>
+                            <p class="feature-title">Kết nối dễ dàng</p>
+                            <p class="feature-description">Tìm kiếm bạn bè, đồng nghiệp và những nhóm cộng đồng phù hợp chỉ với vài thao tác đơn giản.</p>
+                        </div>
+                    </li>
+                    <li class="feature-item">
+                        <div class="icon">🔒</div>
+                        <div>
+                            <p class="feature-title">Không gian an toàn</p>
+                            <p class="feature-description">Cấu hình quyền riêng tư theo cách của bạn và kiểm soát mọi tương tác để luôn cảm thấy thoải mái.</p>
+                        </div>
+                    </li>
+                    <li class="feature-item">
+                        <div class="icon">🚀</div>
+                        <div>
+                            <p class="feature-title">Trải nghiệm cá nhân hóa</p>
+                            <p class="feature-description">Nhận gợi ý nội dung, sự kiện và nhóm mới dựa trên sở thích của bạn.</p>
+                        </div>
+                    </li>
+                </ul>
+                <div class="cta">
+                    <a class="button" href="{{getStartedUrl}}" target="_blank" rel="noopener">
+                        Khám phá ngay
+                    </a>
+                </div>
+                <p class="message">
+                    Nếu bạn cần bất kỳ hỗ trợ nào, đội ngũ Kinexi luôn sẵn sàng đồng hành cùng bạn trên hành trình này.
+                </p>
+                <p class="message" style="margin-bottom: 0; font-weight: 600; color: #1a1f36;">
+                    Đội ngũ Kinexi
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td class="footer">
+                Luôn cập nhật hành trình của bạn thông qua ứng dụng Kinexi trên web và di động.<br>
+                Cần trợ giúp? Hãy gửi email tới <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.<br>
+                © {{year}} Kinexi. Cùng tạo nên những kết nối ý nghĩa.
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

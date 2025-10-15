@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width,initial-scale=1.0">
+	<title>Xác thực email | Kinexi</title>
+	<style>
+		:root {
+			color-scheme: light;
+		}
+
+		body {
+			margin: 0;
+			font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+			background-color: #f5f7fb;
+			color: #1c2541;
+		}
+
+		table {
+			border-collapse: collapse;
+			width: 100%;
+		}
+
+		.wrapper {
+			padding: 32px 16px;
+		}
+
+		.card {
+			max-width: 520px;
+			margin: 0 auto;
+			background-color: #ffffff;
+			border-radius: 18px;
+			box-shadow: 0 12px 24px rgba(0, 24, 72, 0.08);
+			overflow: hidden;
+		}
+
+		.header {
+			background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+			padding: 36px 32px;
+			color: #ffffff;
+		}
+
+		.logo {
+			font-size: 20px;
+			font-weight: 700;
+			letter-spacing: 0.3px;
+		}
+
+		.headline {
+			margin: 18px 0 0;
+			font-size: 24px;
+			font-weight: 600;
+			line-height: 1.3;
+		}
+
+		.content {
+			padding: 32px;
+		}
+
+		.greeting {
+			margin: 0 0 16px;
+			font-size: 16px;
+			font-weight: 600;
+		}
+
+		.message {
+			margin: 0 0 24px;
+			font-size: 15px;
+			line-height: 1.6;
+			color: #424866;
+		}
+
+		.button {
+			display: inline-block;
+			padding: 14px 26px;
+			border-radius: 999px;
+			background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+			color: #ffffff !important;
+			text-decoration: none;
+			font-weight: 600;
+			letter-spacing: 0.4px;
+			transition: opacity 0.2s ease;
+		}
+
+		.button:hover {
+			opacity: 0.9;
+		}
+
+		.otp-box {
+			margin: 28px auto;
+			padding: 16px 24px;
+			max-width: 220px;
+			border-radius: 14px;
+			background-color: #eef4ff;
+			font-size: 26px;
+			font-weight: 700;
+			letter-spacing: 6px;
+			text-align: center;
+			color: #1c2541;
+		}
+
+		.divider {
+			margin: 32px 0;
+			height: 1px;
+			background: linear-gradient(90deg, rgba(58, 123, 213, 0), rgba(58, 123, 213, 0.45), rgba(58, 123, 213, 0));
+		}
+
+		.note {
+			margin: 0 0 12px;
+			font-size: 13px;
+			line-height: 1.6;
+			color: #6c728a;
+		}
+
+		.footer {
+			padding: 24px 32px 32px;
+			background-color: #f5f7fb;
+			font-size: 12px;
+			line-height: 1.6;
+			color: #8a90a6;
+			text-align: center;
+		}
+
+		.social-icons {
+			margin: 0 0 12px;
+		}
+
+		.social-icons a {
+			display: inline-block;
+			margin: 0 6px;
+			width: 28px;
+			height: 28px;
+			border-radius: 50%;
+			background-color: #d9e6ff;
+			color: #3a7bd5;
+			line-height: 28px;
+			text-decoration: none;
+			font-size: 14px;
+			font-weight: 700;
+		}
+
+		@media (max-width: 600px) {
+			.card {
+				border-radius: 0;
+			}
+
+			.header,
+			.content,
+			.footer {
+				padding-left: 20px;
+				padding-right: 20px;
+			}
+
+			.otp-box {
+				max-width: 100%;
+				letter-spacing: 4px;
+			}
+		}
+	</style>
+</head>
+<body>
+<div class="wrapper">
+	<table role="presentation" class="card" aria-label="Thư xác thực email từ Kinexi">
+		<tbody>
+		<tr>
+			<td class="header">
+				<div class="logo">Kinexi</div>
+				<div class="headline">Xác thực email để bắt đầu kết nối</div>
+			</td>
+		</tr>
+		<tr>
+			<td class="content">
+				<p class="greeting">Chào {{fullName}},</p>
+				<p class="message">
+					Cảm ơn bạn đã đăng ký tài khoản tại Kinexi. Trước khi chính thức khám phá cộng đồng, hãy xác nhận đây là email của bạn bằng cách nhấn nút dưới đây.
+				</p>
+				<p style="text-align: center; margin: 0 0 20px;">
+					<a class="button" href="{{verificationUrl}}" target="_blank" rel="noopener">
+						Xác thực ngay
+					</a>
+				</p>
+				<div class="divider"></div>
+				<p class="note">
+					• Liên kết xác thực sẽ hết hạn sau <strong>{{otpExpireMinutes}}</strong> phút.<br>
+					• Nếu bạn không thực hiện yêu cầu này, hãy bỏ qua email hoặc liên hệ đội ngũ hỗ trợ.<br>
+					• Để đảm bảo an toàn, không chuyển tiếp email này hoặc chia sẻ liên kết xác thực với bất kỳ ai.
+				</p>
+				<p class="message" style="margin-top: 24px;">
+					Chúc bạn có những trải nghiệm đáng nhớ cùng Kinexi!
+				</p>
+				<p class="message" style="margin-bottom: 0; font-weight: 600; color: #1c2541;">
+					Đội ngũ Kinexi
+				</p>
+			</td>
+		</tr>
+		<tr>
+			<td class="footer">
+				<div class="social-icons" aria-hidden="true">
+					<a href="https://www.facebook.com" title="Facebook">f</a>
+					<a href="https://www.instagram.com" title="Instagram">in</a>
+					<a href="https://www.linkedin.com" title="LinkedIn">li</a>
+				</div>
+				<div>
+					Bạn nhận được email này vì đã đăng ký tài khoản trên Kinexi. Nếu cần hỗ trợ, hãy phản hồi email hoặc truy cập trung tâm trợ giúp.
+				</div>
+				<div style="margin-top: 8px;">
+					© {{year}} Kinexi. Giữ mọi kết nối của bạn an toàn và ý nghĩa.
+				</div>
+			</td>
+		</tr>
+		</tbody>
+	</table>
+</div>
+</body>
+</html>

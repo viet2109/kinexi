@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: be
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:appdb}
+    username: ${DB_USER:appuser}
+    password: ${DB_PASSWORD:apppass}
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  mail:
+    host: ${MAIL_HOST:smtp.example.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USER:emailUser}
+    password: ${MAIL_PASS:emailPass}
+    test-connection: true
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  thymeleaf:
+    cache: false
+
+server:
+  servlet:
+    context-path: /api
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:defaultSecretKey}
+    access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:900000} # 15 minutes
+    refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000} # 7 days
+    issuer: ${JWT_ISSUER:http://localhost:8080/api}
+    audience: ${JWT_AUDIENCE:kinexi}
+  origin-patterns: ${APP_ORIGIN_PATTERNS:http://localhost:5137}
+  email:
+    from: ${APP_EMAIL_FROM:no-reply@kinexi.com}
+
+firebase:
+  credentials:
+    path: firebase/firebase-service-account.json
+
+storage:
+  provider: ${STORAGE_PROVIDER:local}
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:your_cloud_name}
+    api-key: ${CLOUDINARY_API_KEY:your_api_key}
+    api-secret: ${CLOUDINARY_API_SECRET:your_api_secret}
+    cloud-folder: ${CLOUDINARY_CLOUD_FOLDER:your_folder}
