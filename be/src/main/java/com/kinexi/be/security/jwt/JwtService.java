@@ -6,6 +6,8 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import jakarta.annotation.PostConstruct;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,9 @@ public class JwtService {
 
     @Value("${app.jwt.refresh-token-expiration}")
     private long refreshTokenExpiration;
+
+    @Value("${app.email.verification-token-expiration}")
+    private long emailVerificationTokenExpiration;
 
     @Value("${app.jwt.issuer}")
     private String issuer;
@@ -52,9 +57,10 @@ public class JwtService {
                 .withIssuedAt(now)
                 .withAudience(audience)
                 .withExpiresAt(now.plusMillis(accessTokenExpiration))
-                .withClaim("type", "access")
+                .withClaim("type", TokenType.ACCESS.getType())
                 .sign(algorithm);
     }
+
 
     public String generateRefreshToken(String email) {
         Instant now = Instant.now();
@@ -65,7 +71,7 @@ public class JwtService {
                 .withIssuedAt(now)
                 .withAudience(audience)
                 .withExpiresAt(now.plusMillis(refreshTokenExpiration))
-                .withClaim("type", "refresh")
+                .withClaim("type", TokenType.REFRESH.getType())
                 .sign(algorithm);
     }
 
@@ -86,9 +92,31 @@ public class JwtService {
     public boolean isValidToken(String token) {
         try {
             String tokenType = extractTokenType(token);
-            return "access".equals(tokenType);
+            return TokenType.ACCESS.getType().equals(tokenType);
         } catch (JWTVerificationException e) {
             return false;
         }
+    }
+
+    public boolean isValidRefreshToken(String token) {
+        try {
+            String tokenType = extractTokenType(token);
+            return TokenType.REFRESH.getType().equals(tokenType);
+        } catch (JWTVerificationException e) {
+            return false;
+        }
+    }
+
+    public Instant extractExpiredAt(String token) {
+        DecodedJWT decodedJWT = validateToken(token);
+        return decodedJWT.getExpiresAt().toInstant();
+    }
+
+    @AllArgsConstructor
+    @Getter
+    enum TokenType {
+        ACCESS("access"),
+        REFRESH("refresh");
+        private final String type;
     }
 }

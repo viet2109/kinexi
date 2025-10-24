@@ -2,6 +2,8 @@ package com.kinexi.be.infra.messaging.fcm;
 
 import com.google.api.core.ApiFuture;
 import com.google.firebase.messaging.*;
+import com.kinexi.be.core.exception.AppException;
+import com.kinexi.be.core.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -48,10 +50,12 @@ public class FirebaseMessagingService {
                 BatchResponse response = future.get();
                 log.info("FCM batch sent: success={}, failure={}", response.getSuccessCount(), response.getFailureCount());
                 return response;
-            } catch (InterruptedException | ExecutionException e) {
-                log.error("FCM batch send failed: {}", e.getMessage());
+            } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new RuntimeException("FCM batch send failed", e);
+                throw new AppException(ErrorCode.FCM_SEND_INTERRUPTED);
+            } catch (ExecutionException e) {
+                log.error("FCM batch send failed: {}", e.getMessage(), e);
+                throw new AppException(ErrorCode.FCM_SEND_FAILED);
             }
         });
     }
@@ -66,7 +70,7 @@ public class FirebaseMessagingService {
         switch (request.getTargetType()) {
             case TOPIC -> messageBuilder.setTopic(request.getTargetValue());
             case TOKEN -> messageBuilder.setToken(request.getTargetValue());
-            default -> throw new IllegalArgumentException("Unsupported target type: " + request.getTargetType());
+            default -> throw new AppException(ErrorCode.FCM_INVALID_TARGET);
         }
 
         return messageBuilder.build();

@@ -12,6 +12,8 @@ import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.util.UUID;
+
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 @Getter
@@ -23,8 +25,8 @@ public abstract class AuditableEntity extends BaseTimeEntity {
 
     @CreatedBy
     @Column(updatable = false)
-    private Long createdBy;
+    private UUID createdBy;
 
     @LastModifiedBy
-    private Long updatedBy;
+    private UUID updatedBy;
 }

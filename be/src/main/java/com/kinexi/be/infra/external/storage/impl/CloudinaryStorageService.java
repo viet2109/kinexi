@@ -2,6 +2,8 @@ package com.kinexi.be.infra.external.storage.impl;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
+import com.kinexi.be.core.exception.AppException;
+import com.kinexi.be.core.exception.ErrorCode;
 import com.kinexi.be.infra.external.storage.StorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +34,7 @@ public class CloudinaryStorageService implements StorageService {
             log.info("Upload file: {}", originFileName);
         } catch (IOException e) {
             log.error("Failed to upload file: {}", originFileName, e);
+            throw new AppException(ErrorCode.MEDIA_UPLOAD_FAILED);
         }
     }
 
@@ -42,6 +45,7 @@ public class CloudinaryStorageService implements StorageService {
             log.info("Delete key: {}", key);
         } catch (IOException e) {
             log.error("Failed to delete key: {}", key, e);
+            throw new AppException(ErrorCode.MEDIA_DELETE_FAILED);
         }
     }
 }

@@ -4,6 +4,7 @@ import com.google.auth.oauth2.GoogleCredentials;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
+import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,7 +22,8 @@ public class FirebaseConfig {
         if (FirebaseApp.getApps().isEmpty()) {
             try (InputStream is = this.getClass().getClassLoader().getResourceAsStream(serviceAccountPath);) {
                 if (is == null) {
-                    throw new IOException("Service account JSON file not found: " + serviceAccountPath);
+                    throw new BeanCreationException("firebaseApp",
+                            "Service account JSON file not found: " + serviceAccountPath);
                 }
                 return FirebaseApp.initializeApp(
                         FirebaseOptions
@@ -30,7 +32,8 @@ public class FirebaseConfig {
                                 .build()
                 );
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                throw new BeanCreationException("firebaseApp",
+                        "Failed to initialize FirebaseApp from credentials: " + serviceAccountPath, e);
             }
         }
         return FirebaseApp.getInstance();

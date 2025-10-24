@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
 import type { RootState } from "../store";
 import { ROUTE_PATHS } from "./paths";
+import type { RoleDto } from "@/types";
 
 interface GuardProps {
   children: ReactNode;
@@ -10,17 +11,29 @@ interface GuardProps {
   roles?: string[];
 }
 
-export const ProtectedRoute = ({ children, onlyGuest, roles }: GuardProps) => {
+export const ProtectedRoute = ({
+  children,
+  onlyGuest = false,
+  roles,
+}: GuardProps) => {
   const { user } = useSelector((state: RootState) => state.auth);
-  const isAuthenticated = !!user;
+  const isAuthenticated = Boolean(user);
 
-  if (!onlyGuest && !isAuthenticated) {
+  if (onlyGuest && isAuthenticated) {
+    return <Navigate to={ROUTE_PATHS.HOME} replace />;
+  }
+
+  if (!isAuthenticated && !onlyGuest) {
     return <Navigate to={ROUTE_PATHS.LOGIN} replace />;
   }
 
   if (roles && roles.length > 0) {
-    if (!user?.role || !roles.includes(user.role)) {
-      return <Navigate to={ROUTE_PATHS.HOME} replace />;
+    const userRoleNames = new Set<string>(
+      (user?.roles ?? []).map((r: RoleDto) => r.name)
+    );
+    const allowed = roles.some((r) => userRoleNames.has(r));
+    if (!allowed) {
+      return <Navigate to={ROUTE_PATHS.FORBIDDEN} replace />;
     }
   }
 

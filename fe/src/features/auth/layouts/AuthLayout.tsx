@@ -27,7 +27,7 @@ function AuthLayout(props: AuthLayoutProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.6 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col justify-center gap-8"
+          className="flex flex-col justify-start gap-8"
         >
           <span className="inline-flex w-fit items-center justify-center rounded-full border border-border/60 bg-card/80 px-4 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground shadow-soft backdrop-blur">
             {highlight}
