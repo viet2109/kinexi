@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import QueryProvider from "./providers/QueryProvider";
 import ReduxProvider from "./providers/ReduxProvider";
 import RouterProvider from "./providers/RouterProvider";
+import { ThemeProvider } from "./providers/ThemeProvider";
 
 interface Props {
   children: ReactNode;
@@ -13,7 +14,9 @@ function MainProvider(props: Props) {
   return (
     <ReduxProvider>
       <QueryProvider>
-        <RouterProvider>{children}</RouterProvider>
+          <ThemeProvider>
+            <RouterProvider>{children}</RouterProvider>
+          </ThemeProvider>
       </QueryProvider>
     </ReduxProvider>
   );

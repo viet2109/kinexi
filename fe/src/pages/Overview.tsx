@@ -31,7 +31,7 @@ interface Metric {
   caption: string;
 }
 
-function Home() {
+function Overview() {
   const navigate = useNavigate();
 
   const features = useMemo<FeatureCard[]>(
@@ -352,4 +352,4 @@ function Home() {
   );
 }
 
-export default Home;
+export default Overview;

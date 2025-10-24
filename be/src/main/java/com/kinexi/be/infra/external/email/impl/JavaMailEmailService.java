@@ -1,5 +1,7 @@
 package com.kinexi.be.infra.external.email.impl;
 
+import com.kinexi.be.core.exception.AppException;
+import com.kinexi.be.core.exception.ErrorCode;
 import com.kinexi.be.infra.external.email.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -52,6 +54,7 @@ public class JavaMailEmailService implements EmailService {
 
     private void sendInternal(String to, String subject, String body, boolean isHtml, byte[] attachment, String filename, String contentType) {
         MimeMessage message = mailSender.createMimeMessage();
+        log.info("From email: {}", fromEmail);
         try {
             MimeMessageHelper helper = new MimeMessageHelper(message, attachment != null && attachment.length > 0, StandardCharsets.UTF_8.name());
             helper.setFrom(fromEmail);
@@ -63,7 +66,7 @@ public class JavaMailEmailService implements EmailService {
             }
             mailSender.send(message);
         } catch (MessagingException e) {
-            log.error("Failed to send email to: {}", to, e);
+            throw new AppException(ErrorCode.MAIL_SEND_ERROR);
         }
     }
 }

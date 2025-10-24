@@ -1,12 +1,16 @@
 package com.kinexi.be.feature.user.entity;
 
 import com.kinexi.be.core.base.BaseTimeEntity;
+import com.kinexi.be.feature.user.enums.AuthProvider;
+import com.kinexi.be.feature.user.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "users")
@@ -17,13 +21,12 @@ import java.util.Set;
 @AllArgsConstructor
 public class User extends BaseTimeEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
-    @Column(nullable = false, unique = true, length = 254)
+    @Column(unique = true, length = 254)
     private String email;
 
-    @Column(nullable = false)
     private String password;
 
     @Column(length = 100)
@@ -32,8 +35,26 @@ public class User extends BaseTimeEntity {
     @Column(length = 100)
     private String lastName;
 
-    @Column(length = 512)
-    private String bio;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private UserStatus status = UserStatus.PENDING;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean emailVerified = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private AuthProvider authProvider = AuthProvider.LOCAL;
+
+    private String providerId;
+
+    private Instant bannedUntil;
+
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    private Profile profile;
 
     @ManyToMany
     @Builder.Default
@@ -43,7 +64,10 @@ public class User extends BaseTimeEntity {
     @Builder.Default
     private Set<DeviceToken> tokens = new HashSet<>();
 
-    @ManyToMany
-    @Builder.Default
-    private Set<Permission> permissions = new HashSet<>();
+    public String getFullName() {
+        if (firstName == null && lastName == null) {
+            return "User";
+        }
+        return firstName + " " + lastName;
+    }
 }
