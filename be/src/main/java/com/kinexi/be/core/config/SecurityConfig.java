@@ -1,6 +1,7 @@
 package com.kinexi.be.core.config;
 
 import com.kinexi.be.core.filter.JwtAuthenticationFilter;
+import com.kinexi.be.security.jwt.JwtAuthenticationEntryPoint;
 import com.kinexi.be.security.oauth2.handler.OAuth2AuthenticationFailureHandler;
 import com.kinexi.be.security.oauth2.handler.OAuth2AuthenticationSuccessHandler;
 import com.kinexi.be.security.oauth2.repository.HttpCookieOAuth2AuthorizationRequestRepository;
@@ -33,16 +34,20 @@ public class SecurityConfig {
     private final CustomOAuth2UserService oAuth2UserService;
     private final HttpCookieOAuth2AuthorizationRequestRepository cookieOAuth2AuthorizationRequestRepository;
     private final CustomOidcUserService oidcUserService;
+    private final JwtAuthenticationEntryPoint entryPoint;
 
     @Bean
     @Order(1)
     public SecurityFilterChain refreshChain(HttpSecurity http) throws Exception {
         return http
-                .securityMatcher("/auth/token/refresh")
+                .securityMatcher("/auth/token/refresh", "/csrf")
                 .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))
                 .cors(Customizer.withDefaults())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/auth/token/refresh", "/csrf").permitAll()
+                        .anyRequest().denyAll()
+                )
                 .build();
     }
 
@@ -77,10 +82,13 @@ public class SecurityConfig {
     @Order(3)
     public SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
         return http
+                .securityMatcher("/**")
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(entryPoint))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/auth/me", "/auth/logout").authenticated()
                         .requestMatchers("/auth/**",
                                 "/api-docs",
                                 "/swagger-ui/**"

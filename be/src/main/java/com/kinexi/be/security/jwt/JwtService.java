@@ -4,7 +4,10 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.kinexi.be.core.exception.AppException;
+import com.kinexi.be.core.exception.ErrorCode;
 import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,12 +25,6 @@ public class JwtService {
 
     @Value("${app.jwt.access-token-expiration}")
     private long accessTokenExpiration;
-
-    @Value("${app.jwt.refresh-token-expiration}")
-    private long refreshTokenExpiration;
-
-    @Value("${app.email.verification-token-expiration}")
-    private long emailVerificationTokenExpiration;
 
     @Value("${app.jwt.issuer}")
     private String issuer;
@@ -61,20 +58,6 @@ public class JwtService {
                 .sign(algorithm);
     }
 
-
-    public String generateRefreshToken(String email) {
-        Instant now = Instant.now();
-        return JWT
-                .create()
-                .withSubject(email)
-                .withIssuer(issuer)
-                .withIssuedAt(now)
-                .withAudience(audience)
-                .withExpiresAt(now.plusMillis(refreshTokenExpiration))
-                .withClaim("type", TokenType.REFRESH.getType())
-                .sign(algorithm);
-    }
-
     public DecodedJWT validateToken(String token) {
         return verifier.verify(token);
     }
@@ -93,23 +76,11 @@ public class JwtService {
         try {
             String tokenType = extractTokenType(token);
             return TokenType.ACCESS.getType().equals(tokenType);
+        } catch (TokenExpiredException e) {
+            throw new AppException(ErrorCode.TOKEN_EXPIRED);
         } catch (JWTVerificationException e) {
-            return false;
+            throw new AppException(ErrorCode.TOKEN_INVALID);
         }
-    }
-
-    public boolean isValidRefreshToken(String token) {
-        try {
-            String tokenType = extractTokenType(token);
-            return TokenType.REFRESH.getType().equals(tokenType);
-        } catch (JWTVerificationException e) {
-            return false;
-        }
-    }
-
-    public Instant extractExpiredAt(String token) {
-        DecodedJWT decodedJWT = validateToken(token);
-        return decodedJWT.getExpiresAt().toInstant();
     }
 
     @AllArgsConstructor

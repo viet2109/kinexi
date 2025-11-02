@@ -19,7 +19,7 @@ import java.time.Instant;
 @AllArgsConstructor
 @Getter
 @Setter
-public abstract class AbstractToken extends BaseTimeEntity {
+public abstract class BaseToken extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     protected Long id;

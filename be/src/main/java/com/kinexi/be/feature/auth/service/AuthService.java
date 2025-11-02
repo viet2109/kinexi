@@ -9,9 +9,11 @@ import com.kinexi.be.feature.auth.dto.request.ResetPasswordRequest;
 import com.kinexi.be.feature.auth.dto.response.AuthResponse;
 import com.kinexi.be.feature.auth.dto.response.TokenResponse;
 import com.kinexi.be.feature.auth.entity.EmailVerificationToken;
+import com.kinexi.be.feature.auth.entity.RefreshToken;
 import com.kinexi.be.feature.auth.entity.ResetPasswordToken;
 import com.kinexi.be.feature.auth.mapper.AuthMapper;
 import com.kinexi.be.feature.auth.repository.EmailVerificationTokenRepository;
+import com.kinexi.be.feature.auth.repository.RefreshTokenRepository;
 import com.kinexi.be.feature.auth.repository.ResetPasswordTokenRepository;
 import com.kinexi.be.feature.user.dto.response.internal.AuthenticatedUserDto;
 import com.kinexi.be.feature.user.entity.User;
@@ -62,9 +64,16 @@ public class AuthService {
     @Value("${app.email.reset-password-token-expiration}")
     private long resetPasswordTokenExpiration;
 
-    private final UserMapper userMapper;
+    @Value("${app.jwt.refresh-token-expiration}")
+    private long refreshTokenExpiration;
 
-    @Transactional(readOnly = true)
+    @Value("${app.jwt.secret}")
+    private String jwtSecret;
+
+    private final UserMapper userMapper;
+    private final RefreshTokenRepository refreshTokenRepository;
+
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         try {
             Authentication authentication = authenticationManager.authenticate(
@@ -73,14 +82,22 @@ public class AuthService {
 
             CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
             String email = customUserDetails.getUsername();
+            User user = userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
             String accessToken = jwtService.generateAccessToken(email);
-            String refreshToken = jwtService.generateRefreshToken(email);
+            String refreshToken = TokenUtils.generateToken();
+            String refreshHashToken = TokenUtils.hashToken(jwtSecret, refreshToken);
             TokenResponse tokenResponse = TokenResponse.builder()
                     .accessToken(accessToken)
                     .refreshToken(refreshToken)
                     .build();
+            RefreshToken refreshTokenEntity = RefreshToken.builder()
+                    .user(user)
+                    .token(refreshHashToken)
+                    .expiresAt(Instant.now().plusMillis(refreshTokenExpiration))
+                    .build();
+            refreshTokenRepository.save(refreshTokenEntity);
             return AuthResponse.builder()
-                    .user(userMapper.toAuth(userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND))))
+                    .user(userMapper.toAuth(user))
                     .token(tokenResponse)
                     .build();
         } catch (AuthenticationException ex) {
@@ -109,7 +126,7 @@ public class AuthService {
     private void sendVerificationEmail(String toEmail, String fullName) {
         String subject = "Verify your email address for Kinexi";
         String rawToken = TokenUtils.generateToken();
-        String hashToken = TokenUtils.sha256Hex(rawToken);
+        String hashToken = TokenUtils.hashToken(jwtSecret, rawToken);
         EmailVerificationToken token = EmailVerificationToken.builder()
                 .user(userRepository.findByEmail(toEmail).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND)))
                 .token(hashToken)
@@ -129,13 +146,20 @@ public class AuthService {
         emailVerificationTokenRepository.save(token);
     }
 
+    @Transactional
     public TokenResponse refreshToken(String rft) {
-        if (!jwtService.isValidRefreshToken(rft)) {
-            throw new AppException(ErrorCode.TOKEN_INVALID);
+        String hashRft = TokenUtils.hashToken(jwtSecret, rft);
+        RefreshToken refreshTokenEntity = refreshTokenRepository.findByToken(hashRft).orElseThrow(() -> new AppException(ErrorCode.TOKEN_INVALID));
+        if (refreshTokenEntity.isExpired()) {
+            throw new AppException(ErrorCode.TOKEN_EXPIRED);
         }
-        String email = jwtService.extractSubject(rft);
+        String email = refreshTokenEntity.getUser().getEmail();
         String accessToken = jwtService.generateAccessToken(email);
-        String refreshToken = jwtService.generateRefreshToken(email);
+        String refreshToken = TokenUtils.generateToken();
+        String refreshHashToken = TokenUtils.hashToken(jwtSecret, refreshToken);
+        refreshTokenEntity.setToken(refreshHashToken);
+        refreshTokenEntity.setExpiresAt(Instant.now().plusMillis(refreshTokenExpiration));
+        refreshTokenRepository.save(refreshTokenEntity);
         return TokenResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
@@ -144,7 +168,7 @@ public class AuthService {
 
     @Transactional
     public void verifyEmail(String token) {
-        String hashToken = TokenUtils.sha256Hex(token);
+        String hashToken = TokenUtils.hashToken(jwtSecret, token);
         EmailVerificationToken verificationToken = emailVerificationTokenRepository.findByToken(hashToken).orElseThrow(() -> new AppException(ErrorCode.TOKEN_INVALID));
         if (verificationToken.isExpired()) {
             throw new AppException(ErrorCode.TOKEN_EXPIRED);
@@ -163,7 +187,7 @@ public class AuthService {
     public void resetPassword(ResetPasswordRequest request) {
         String token = request.getToken();
         String password = request.getPassword();
-        String hashToken = TokenUtils.sha256Hex(token);
+        String hashToken = TokenUtils.hashToken(jwtSecret, token);
         ResetPasswordToken resetPasswordToken = resetPasswordTokenRepository.findByToken(hashToken).stream().findFirst().orElseThrow(() -> new AppException(ErrorCode.TOKEN_INVALID));
         if (resetPasswordToken.isExpired()) {
             throw new AppException(ErrorCode.TOKEN_EXPIRED);
@@ -183,7 +207,7 @@ public class AuthService {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         String subject = "Reset your password for Kinexi";
         String token = TokenUtils.generateToken();
-        String hashToken = TokenUtils.sha256Hex(token);
+        String hashToken = TokenUtils.hashToken(jwtSecret, token);
         ResetPasswordToken resetPasswordToken = ResetPasswordToken.builder()
                 .user(user)
                 .token(hashToken)
@@ -208,5 +232,11 @@ public class AuthService {
         if (!StringUtils.hasText(email)) throw new AppException(ErrorCode.UNAUTHORIZED);
         User user = userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         return userMapper.toAuth(user);
+    }
+
+    @Transactional
+    public void logout(String refreshToken) {
+        String refreshHashToken = TokenUtils.hashToken(jwtSecret, refreshToken);
+        refreshTokenRepository.deleteByToken(refreshHashToken);
     }
 }

@@ -26,36 +26,26 @@ const authService = {
     );
     return response.data;
   },
-
   getCurrentUser: async () => {
     const response = await axiosClient.get<AuthResponse>("/auth/me");
     return response.data;
   },
-
   getCurrentUserOAuth2Redirect: async (accessToken: string) => {
     const response = await axiosClient.get<AuthenticatedUserDto>("/auth/me", {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.data;
   },
-
   register: async (payload: RegisterPayload) => {
     const response = await axiosClient.post<void>("/auth/register", payload);
     return response.data;
   },
-
-  refreshToken: async () => {
-    const response = await axiosClient.post<string>("/auth/token/refresh");
-    return response.data;
-  },
-
   verifyEmail: async (token: string) => {
     const response = await axiosClient.post<void>("/auth/email/verify", token, {
       headers: { "Content-Type": "text/plain" },
     });
     return response.data;
   },
-
   forgotPassword: async (email: string) => {
     const response = await axiosClient.post<void>(
       "/auth/password/forgot",
@@ -66,7 +56,6 @@ const authService = {
     );
     return response.data;
   },
-
   resetPassword: async (payload: ResetPasswordPayload) => {
     const response = await axiosClient.patch<void>(
       "/auth/password/reset",
@@ -74,6 +63,10 @@ const authService = {
     );
     return response.data;
   },
+  logout: async () => {
+    const response = await axiosClient.post<void>("/auth/logout");
+    return response.data;
+  }
 };
 
 export default authService;

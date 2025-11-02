@@ -1,6 +1,6 @@
 package com.kinexi.be.feature.auth.entity;
 
-import com.kinexi.be.feature.auth.entity.base.AbstractToken;
+import com.kinexi.be.feature.auth.entity.base.BaseToken;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.NoArgsConstructor;
@@ -10,5 +10,5 @@ import lombok.experimental.SuperBuilder;
 @Table(name = "email_verification_tokens")
 @SuperBuilder
 @NoArgsConstructor
-public class EmailVerificationToken extends AbstractToken {
+public class EmailVerificationToken extends BaseToken {
 }

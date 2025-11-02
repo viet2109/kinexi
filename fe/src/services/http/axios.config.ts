@@ -1,6 +1,6 @@
 import { env } from "@/app/config/env";
 import { store } from "@/app/store";
-import { logout, setToken } from "@/features/auth/slices/authSlice";
+import { setToken } from "@/features/auth/slices/authSlice";
 import axios, {
   AxiosError,
   type AxiosResponse,
@@ -32,6 +32,15 @@ const processQueue = (error: unknown, token: string | null = null) => {
   });
   failedQueue = [];
 };
+
+const AUTH_EXCLUDE = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/token/refresh",
+  "/auth/password/forgot",
+  "/auth/password/reset",
+  "/auth/email/verify",
+];
 
 const axiosClient = axios.create({
   baseURL: env.apiUrl,
@@ -77,6 +86,11 @@ axiosClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    const reqUrl = originalRequest.url || "";
+    if (AUTH_EXCLUDE.some((path) => reqUrl.includes(path))) {
+      return Promise.reject(error);
+    }
+
     if (originalRequest._retry) {
       return Promise.reject(error);
     }
@@ -109,7 +123,17 @@ axiosClient.interceptors.response.use(
         },
       });
 
-      const resp = await refreshClient.post<string>("/auth/token/refresh");
+      const xsrfToken = await refreshClient.get<string>("/csrf");
+      const resp = await refreshClient.post<string>(
+        "/auth/token/refresh",
+        {},
+        {
+          headers: {
+            "X-XSRF-TOKEN": xsrfToken.data,
+          },
+        }
+      );
+
       const newAccessToken = resp.data;
 
       store.dispatch(setToken(newAccessToken));
@@ -123,8 +147,6 @@ axiosClient.interceptors.response.use(
       return axiosClient(originalRequest);
     } catch (refreshError) {
       processQueue(refreshError, null);
-
-      store.dispatch(logout());
 
       window.dispatchEvent(new CustomEvent("auth:session-expired"));
 

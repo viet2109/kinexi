@@ -2,8 +2,10 @@
 import type { AppDispatch, RootState } from "@/app/store";
 import images from "@/assets/images";
 import { logout } from "@/features/auth/slices/authSlice";
+import authService from "@/services/auth/auth.service";
 import type { AuthenticatedUserDto } from "@/types";
 import { showConfirmDialog } from "@/utils/feedback/swal";
+import { useMutation } from "@tanstack/react-query";
 import {
   Bell,
   ChevronDown,
@@ -334,6 +336,14 @@ function DefaultLayout(props: Props) {
     });
   }, []);
 
+  const mutation = useMutation({
+    mutationFn: authService.logout,
+    onSuccess: () => {
+      dispatch(logout());
+      navigate(ROUTE_PATHS.LOGIN);
+    },
+  });
+
   const handleNavigateToSection = useCallback(
     (sectionId: string) => {
       if (!sectionId) return;
@@ -389,8 +399,7 @@ function DefaultLayout(props: Props) {
       icon: "question",
     });
     if (result.isConfirmed) {
-      dispatch(logout());
-      navigate(ROUTE_PATHS.LOGIN);
+      mutation.mutate();
     }
   }, [dispatch, navigate]);
 
