@@ -1,5 +1,6 @@
 package com.kinexi.be.core.config;
 
+import com.kinexi.be.core.util.TokenUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -21,7 +22,6 @@ public class CorsConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        log.info("CORS Origin Patterns: {}", Arrays.toString(originPatterns.split(",")));
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         corsConfiguration.setAllowedOriginPatterns(Arrays.stream(originPatterns.split(",")).toList());
         corsConfiguration.setAllowedMethods(Stream.of(HttpMethod.values()).map(HttpMethod::name).toList());

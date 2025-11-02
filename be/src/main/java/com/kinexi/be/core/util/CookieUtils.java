@@ -29,8 +29,8 @@ public final class CookieUtils {
     public static void addCookie(HttpServletResponse response, String name, String value, long maxAgeInMillis, String path) {
         ResponseCookie cookie = ResponseCookie.from(name, value)
                 .httpOnly(true)
-                .secure(true)
-                .sameSite("None")
+//                .secure(true)
+                .sameSite("Lax")
                 .path(StringUtils.hasText(path) ? path : "/")
                 .maxAge(Duration.ofMillis(maxAgeInMillis))
                 .build();

@@ -11,6 +11,7 @@ public enum ErrorCode {
     UNAUTHORIZED("Unauthorized", HttpStatus.UNAUTHORIZED),
     INVALID_CREDENTIALS("Invalid credentials", HttpStatus.UNAUTHORIZED),
     TOKEN_INVALID("Invalid authentication token", HttpStatus.UNAUTHORIZED),
+    TOKEN_NOT_FOUND("Token not found", HttpStatus.NOT_FOUND),
     TOKEN_EXPIRED("Authentication token expired", HttpStatus.UNAUTHORIZED),
     ACCESS_DENIED("Access denied", HttpStatus.FORBIDDEN),
     ACCOUNT_LOCKED("Account is locked", HttpStatus.FORBIDDEN),

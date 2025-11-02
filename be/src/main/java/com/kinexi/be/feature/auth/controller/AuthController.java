@@ -16,17 +16,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/auth")
 @Tag(name = "Auth", description = "User authentication and authorization APIs")
 public class AuthController {
     private final AuthService authService;
-
     @Value("${app.jwt.refresh-token-expiration}")
     private long refreshTokenExpiration;
 
@@ -38,7 +39,7 @@ public class AuthController {
             @RequestBody @Valid LoginRequest request,
             HttpServletResponse response) {
         AuthResponse authResponse = authService.login(request);
-        CookieUtils.addCookie(response, "refresh_token", authResponse.getToken().getRefreshToken(), refreshTokenExpiration, "/api/auth/token/refresh");
+        CookieUtils.addCookie(response, "refresh_token", authResponse.getToken().getRefreshToken(), refreshTokenExpiration, "/api/auth");
         authResponse.getToken().setRefreshToken(null);
         return ResponseEntity.ok(authResponse);
     }
@@ -66,7 +67,7 @@ public class AuthController {
             HttpServletRequest request, HttpServletResponse response) {
         String refreshToken = CookieUtils.getCookie(request, "refresh_token").orElseThrow(() -> new AppException(ErrorCode.COOKIE_NOT_FOUND)).getValue();
         TokenResponse tokenResponse = authService.refreshToken(refreshToken);
-        CookieUtils.addCookie(response, "refresh_token", tokenResponse.getRefreshToken(), refreshTokenExpiration, "/api/auth/token/refresh");
+        CookieUtils.addCookie(response, "refresh_token", tokenResponse.getRefreshToken(), refreshTokenExpiration, "/api/auth");
         return ResponseEntity.ok(tokenResponse.getAccessToken());
     }
 
@@ -91,4 +92,11 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
+        String refreshToken = CookieUtils.getCookie(request, "refresh_token").orElseThrow(() -> new AppException(ErrorCode.COOKIE_NOT_FOUND)).getValue();
+        authService.logout(refreshToken);
+        CookieUtils.deleteCookie(response, "refresh_token");
+        return ResponseEntity.noContent().build();
+    }
 }
